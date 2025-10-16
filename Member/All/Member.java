@@ -1,17 +1,8 @@
 package com.Member.All;
 
-/**
- * Kelas Member merepresentasikan pelanggan yang terdaftar dengan diskon tertentu.
- * Biasanya diskon sebesar 25% (0.25).
- */
+import com.Member.*;
 public class Member extends MemberAbs {
-
-    public Member(String nama, double diskon) {
-        super(nama, diskon);
-    }
-
+    public Member(String nama, int poin) { super(nama, poin); }
     @Override
-    public String toString() {
-        return "Member Premium [" + nama + "] - Diskon " + (diskon * 100) + "%";
-    }
+    public MemberType getType() { return MemberType.MEMBER; }
 }

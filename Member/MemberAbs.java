@@ -1,32 +1,28 @@
-package com.Member.All;
+package com.Member;
 
-import com.Member.IMember;
+import com.Produk.Promo;
 
 /**
- * Kelas abstrak dasar untuk semua tipe member.
- * Menyimpan atribut umum seperti nama dan diskon.
- * Konsep OOP: abstraksi & pewarisan.
+ * Kelas abstrak untuk semua tipe member.
+ * Menyediakan perilaku umum (poin dan hitung diskon)
  */
 public abstract class MemberAbs implements IMember {
     protected String nama;
-    protected double diskon; // nilai diskon dalam bentuk desimal, misal 0.25 = 25%
+    protected int poin;
 
-    public MemberAbs(String nama, double diskon) {
+    public MemberAbs(String nama, int poin) {
         this.nama = nama;
-        this.diskon = diskon;
+        this.poin = poin;
     }
 
-    @Override
-    public double getDiskon() {
-        return diskon;
+    public void tambahPoin(int p) { poin += p; }
+
+    public double hitungTotal(double harga, Promo promo) {
+        double diskon = promo.getDiscount(getType()) * harga;
+        return harga - diskon;
     }
 
-    public String getNama() {
-        return nama;
-    }
-
-    @Override
     public String toString() {
-        return nama + " (Diskon: " + (diskon * 100) + "%)";
+        return "Nama: " + nama + ", Poin: " + poin + ", Tipe: " + getType();
     }
 }

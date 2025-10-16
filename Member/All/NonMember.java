@@ -1,17 +1,8 @@
 package com.Member.All;
 
-/**
- * Kelas NonMember merepresentasikan pelanggan biasa tanpa diskon.
- * Diperlakukan seperti turunan dari MemberAbs agar konsisten dengan sistem member.
- */
+import com.Member.*;
 public class NonMember extends MemberAbs {
-
-    public NonMember(String nama, double diskon) {
-        super(nama, diskon);
-    }
-
+    public NonMember(String nama) { super(nama, 0); }
     @Override
-    public String toString() {
-        return "Non Member [" + nama + "]";
-    }
+    public MemberType getType() { return MemberType.NON_MEMBER; }
 }

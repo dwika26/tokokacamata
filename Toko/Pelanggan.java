@@ -1,75 +1,43 @@
 package com.Toko;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.Member.*;
 import com.Member.All.*;
 import com.Produk.*;
+import com.Util.OpticUtil;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Kelas Pelanggan merepresentasikan pembeli dalam sistem toko kacamata.
- * Setiap pelanggan memiliki nama, saldo, daftar keranjang, dan status member.
- * Konsep OOP: enkapsulasi (mengatur akses atribut dengan getter & setter)
+ * Kelas Pelanggan mewakili pembeli di toko.
+ * Konsep: Komposisi (memiliki list produk & member)
  */
 public class Pelanggan {
     private String nama;
     private double saldo;
     private List<Produk> keranjang;
-    private MemberAbs member;
+    private IMember member;
 
     public Pelanggan(String nama, double saldo) {
         this.nama = nama;
         this.saldo = saldo;
         this.keranjang = new ArrayList<>();
-        this.member = new NonMember("Non Member", 0.0); // default non member
+        this.member = new NonMember(nama);
     }
 
-    // ===============================
-    // Getter & Setter
-    // ===============================
-    public String getNama() {
-        return nama;
-    }
+    public String getNama() { return nama; }
+    public double getSaldo() { return saldo; }
+    public List<Produk> getKeranjang() { return keranjang; }
+    public IMember getMember() { return member; }
+    public void setMember(IMember member) { this.member = member; }
 
-    public void setNama(String nama) {
-        this.nama = nama;
-    }
+    public void bayar(double jumlah) { saldo -= jumlah; }
 
-    public double getSaldo() {
-        return saldo;
-    }
-
-    public void setSaldo(double saldo) {
-        this.saldo = saldo;
-    }
-
-    public List<Produk> getKeranjang() {
-        return keranjang;
-    }
-
-    public MemberAbs getMember() {
-        return member;
-    }
-
-    public void setMember(MemberAbs member) {
-        this.member = member;
-    }
-
-    // ===============================
-    // Metode Tambahan
-    // ===============================
     public void tampilkanKeranjang() {
-        System.out.println("\n=== Keranjang Belanja " + nama + " ===");
-        if (keranjang.isEmpty()) {
-            System.out.println("(Keranjang kosong)");
-        } else {
-            for (Produk p : keranjang) {
-                System.out.println(" - " + p);
-            }
+        System.out.println("--- Isi Keranjang ---");
+        if (keranjang.isEmpty()) System.out.println("Keranjang kosong.");
+        else {
+            for (Produk p : keranjang) System.out.println(p);
         }
-    }
-
-    @Override
-    public String toString() {
-        return "Pelanggan: " + nama + " | Saldo: Rp" + saldo + " | Status: " + member.getClass().getSimpleName();
+        System.out.println("Saldo: " + OpticUtil.formatRupiah(saldo));
     }
 }

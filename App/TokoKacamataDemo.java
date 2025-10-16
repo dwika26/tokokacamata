@@ -6,79 +6,71 @@ import com.Member.*;
 import com.Member.All.*;
 import java.util.Scanner;
 
-/**
- * Kelas utama yang menjalankan program toko kacamata.
- *
- * Konsep PBO yang digunakan:
- * - Enkapsulasi: semua interaksi toko dilakukan lewat method publik
- * - Komposisi: Toko memiliki Produk, Pelanggan, dan Transaksi
- * - Polimorfisme: Produk dapat berupa Frame atau Lensa
- * - Abstraksi: detail perhitungan disembunyikan di kelas Transaksi dan Promo
- */
 public class TokoKacamataDemo {
-
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
 
-        // ======================================
-        // 1️⃣ Membuat objek toko terlebih dahulu
-        // ======================================
-        TokoKacamata toko = new TokoKacamata("Optik Vision");
-        // Objek ini mewakili toko utama yang menampung semua produk dan transaksi
+        // 1) Buat TOKO dulu
+        Transaksi toko = new Transaksi("Optic Vision");
 
-        // ======================================
-        // 2️⃣ Tambahkan produk awal toko
-        // ======================================
-        toko.tambahProduk(new Frame(1, "Frame Metal", 250000, "Ringan dan kokoh"));
-        toko.tambahProduk(new Frame(2, "Frame Kayu", 350000, "Gaya klasik natural"));
-        toko.tambahProduk(new Frame(3, "Frame Titanium", 550000, "Premium ringan"));
-        toko.tambahProduk(new Lensa(4, "Lensa Minus", 100000, "Untuk mata minus"));
-        toko.tambahProduk(new Lensa(5, "Lensa Plus", 100000, "Untuk mata plus"));
-        toko.tambahProduk(new Lensa(6, "Lensa Silinder", 100000, "Untuk mata silinder"));
+        // 2) Baru set PROMO (25% khusus member)
+        Promo promo = new Promo(0.25);
+        toko.setPromo(promo);
 
-        // ======================================
-        // 3️⃣ Informasi pembuka dan promo
-        // ======================================
-        System.out.println("=== SELAMAT DATANG DI " + toko.getNama().toUpperCase() + " ===");
-        System.out.println("\nDaftar produk awal kami:\n");
-        toko.tampilkanProduk();
+        // 3) Tambahkan produk (frame; lensa kustom lewat menu)
+        toko.tambahProduk(new Frame(1, "Frame Metal", 250_000, "Bahan logam ringan"));
+        toko.tambahProduk(new Frame(2, "Frame Kayu", 350_000, "Gaya klasik natural"));
+        toko.tambahProduk(new Frame(3, "Frame Titanium", 550_000, "Premium, super ringan"));
 
-        System.out.println("\n=== INFO PROMO ===");
-        System.out.println("Member Premium mendapatkan diskon 25% untuk semua pembelian!");
+        // 4) Pelanggan default
+        Pelanggan pelanggan = new Pelanggan("User", 5_000_000);
 
-        // ======================================
-        // 4️⃣ Membuat pelanggan baru (default)
-        // ======================================
-        Pelanggan pelanggan = new Pelanggan("User", 5000000);
-        // saldo 5 juta untuk simulasi pembelian
+        // 5) Tampilkan pembuka (katalog + info lensa + promo)
+        toko.tampilanPembuka();
 
-        // ======================================
-        // 5️⃣ Menu interaktif utama
-        // ======================================
+        // 6) Menu
         while (true) {
             System.out.println("\n=== MENU UTAMA ===");
-            System.out.println("1. Pilih Frame");
-            System.out.println("2. Tambah Lensa");
-            System.out.println("3. Lihat Keranjang");
-            System.out.println("4. Bayar");
-            System.out.println("5. Lihat Riwayat Transaksi");
-            System.out.println("6. Keluar");
-            System.out.print("Pilih menu: ");
+            System.out.println("1. Lihat Produk");
+            System.out.println("2. Tambah Frame ke Keranjang");
+            System.out.println("3. Tambah Lensa Kustom (Minus/Plus/Silinder)");
+            System.out.println("4. Lihat Keranjang");
+            System.out.println("5. Bayar");
+            System.out.println("6. Lihat Riwayat Transaksi");
+            System.out.println("7. Keluar");
+            System.out.print("Pilih: ");
 
-            int pilih = Integer.parseInt(input.nextLine());
+            int pilih;
+            try {
+                pilih = Integer.parseInt(input.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Input bukan angka.");
+                continue;
+            }
 
             switch (pilih) {
-                case 1 -> {
+                case 1 -> toko.tampilkanProduk();
+                case 2 -> {
                     toko.tampilkanProduk();
                     System.out.print("Masukkan ID frame: ");
-                    int id = Integer.parseInt(input.nextLine());
-                    toko.tambahKeKeranjang(pelanggan, id);
+                    try {
+                        int id = Integer.parseInt(input.nextLine().trim());
+                        toko.tambahKeKeranjang(pelanggan, id);
+                    } catch (NumberFormatException e) {
+                        System.out.println("ID tidak valid.");
+                    }
                 }
-                case 2 -> toko.tambahLensaDinamis(pelanggan, input);
-                case 3 -> pelanggan.tampilkanKeranjang();
-                case 4 -> toko.prosesPembelianInteraktif(pelanggan, input);
-                case 5 -> toko.tampilkanRiwayat();
-                case 6 -> {
+                case 3 -> toko.tambahLensaKustom(pelanggan, input);
+                case 4 -> pelanggan.tampilkanKeranjang();
+                case 5 -> {
+                    boolean keluar = toko.prosesPembayaranDenganOpsMember(pelanggan, input);
+                    if (keluar) {
+                        System.out.println("Terima kasih telah berbelanja di " + toko.getNama() + "!");
+                        return;
+                    }
+                }
+                case 6 -> toko.tampilkanRiwayat();
+                case 7 -> {
                     System.out.println("Terima kasih telah berbelanja di " + toko.getNama() + "!");
                     return;
                 }
